@@ -21,6 +21,12 @@ public class Injector {
         return injector;
     }
 
+    {
+        interfaceImplementations.put(ProductService.class, ProductServiceImpl.class);
+        interfaceImplementations.put(ProductParser.class, ProductParserImpl.class);
+        interfaceImplementations.put(FileReaderService.class, FileReaderServiceImpl.class);
+    }
+
     public Object getInstance(Class<?> interfaceClazz) {
         Object clazzImplementationInstance = null;
         Object fieldInstance;
@@ -39,7 +45,7 @@ public class Injector {
                     field.set(clazzImplementationInstance, fieldInstance);
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException("Can't initialize field value. "
-                            + "Class; " + clazz.getName() + ". Field " + field.getName());
+                            + "Class; " + clazz.getName() + ". Field " + field.getName(), e);
                 }
 
             }
@@ -66,9 +72,6 @@ public class Injector {
     }
 
     private Class<?> findImplementation(Class<?> interfaceClazz) {
-        interfaceImplementations.put(ProductService.class, ProductServiceImpl.class);
-        interfaceImplementations.put(ProductParser.class, ProductParserImpl.class);
-        interfaceImplementations.put(FileReaderService.class, FileReaderServiceImpl.class);
         if (interfaceClazz.isInterface()) {
             return interfaceImplementations.get(interfaceClazz);
         }
