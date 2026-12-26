@@ -2,7 +2,6 @@ package mate.academy.lib;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import mate.academy.service.FileReaderService;
@@ -13,11 +12,15 @@ import mate.academy.service.impl.ProductParserImpl;
 import mate.academy.service.impl.ProductServiceImpl;
 
 public class Injector {
-    private static final Injector injector = new Injector();
-    private Map<Class<?>, Object> instances = new HashMap<>();
+    private static final Injector INJECTOR = new Injector();
+    private final Map<Class<?>, Object> instances = new HashMap<>();
+    private final Map<Class<?>, Class<?>> classMap = Map.of(
+            FileReaderService.class, FileReaderServiceImpl.class,
+            ProductService.class, ProductServiceImpl.class,
+            ProductParser.class, ProductParserImpl.class);
 
     public static Injector getInjector() {
-        return injector;
+        return INJECTOR;
     }
 
     public Object getInstance(Class<?> interfaceClazz) {
@@ -35,9 +38,9 @@ public class Injector {
                 field.setAccessible(true);
                 try {
                     field.set(classImplementationInstance, object);
-                } catch (IllegalAccessException e) {
+                } catch (ReflectiveOperationException e) {
                     throw new RuntimeException("Can't initialize field value. " + "Class: "
-                            + clazzImplementation.getName() + ". Field: " + field.getName());
+                            + clazzImplementation.getName() + ". Field: " + field.getName(), e);
                 }
             }
         }
@@ -56,17 +59,12 @@ public class Injector {
             Object instance = constructor.newInstance();
             instances.put(clazz, instance);
             return instance;
-        } catch (NoSuchMethodException | InvocationTargetException | InstantiationException
-                 | IllegalAccessException e) {
+        } catch (ReflectiveOperationException e) {
             throw new RuntimeException("failed to create object.", e);
         }
     }
 
     private Class<?> getImplementationOfInterface(Class<?> clazzInterface) {
-        Map<Class<?>, Class<?>> classMap = new HashMap<>();
-        classMap.put(FileReaderService.class, FileReaderServiceImpl.class);
-        classMap.put(ProductService.class, ProductServiceImpl.class);
-        classMap.put(ProductParser.class, ProductParserImpl.class);
         return classMap.get(clazzInterface);
     }
 }
