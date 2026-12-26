@@ -60,7 +60,7 @@ public class Injector {
             instances.put(clazz, instance);
             return instance;
         } catch (ReflectiveOperationException e) {
-            throw new RuntimeException("failed to create object.", e);
+            throw new RuntimeException("failed to create object: " + clazz.getName(), e);
         }
     }
 
